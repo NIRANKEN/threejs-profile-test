@@ -12,6 +12,42 @@ interface UploadEnv {
   readonly repository: string;
   readonly prNumber: string;
   readonly sha: string;
+  /** CloudFrontのドメイン（例: d111111abcdef8.cloudfront.net）。未設定時は署名付きURLにフォールバックする */
+  readonly cdnDomain?: string;
+}
+
+/** アップロード済みオブジェクトのキーから、PRコメントに貼る閲覧用URLを作る */
+interface ScreenshotUrlBuilder {
+  /** PRコメントの見出し下に表示する、URLの性質の説明 */
+  readonly description: string;
+  build(key: string): Promise<string>;
+}
+
+/**
+ * CloudFront（OAC）経由のURL。期限がなく、画像はバケットのライフサイクルルールで
+ * 14日後に削除されるまで見られる。
+ */
+function createCdnUrlBuilder(cdnDomain: string): ScreenshotUrlBuilder {
+  const host = cdnDomain.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+  return {
+    description: "画像は14日後に自動削除されます",
+    build: async (key) => `https://${host}/${key.split("/").map(encodeURIComponent).join("/")}`,
+  };
+}
+
+/**
+ * CDNドメイン未設定時のフォールバック。OIDCロールの一時認証情報で署名されるため、
+ * expiresIn に関わらずセッション失効（最長1時間）とともに見られなくなる。
+ */
+function createPresignedUrlBuilder(s3: S3Client, bucket: string): ScreenshotUrlBuilder {
+  return {
+    description:
+      "⚠️ CloudFront未設定のため署名付きURLです（約1時間で見られなくなります。リポジトリ変数 E2E_SCREENSHOT_CDN_DOMAIN を設定してください）",
+    build: (key) =>
+      getSignedUrl(s3, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+        expiresIn: PRESIGNED_URL_EXPIRY_SECONDS,
+      }),
+  };
 }
 
 function readRequiredEnv(): UploadEnv {
@@ -34,7 +70,9 @@ function readRequiredEnv(): UploadEnv {
     );
   }
 
-  return { bucket: bucket!, repository: repository!, prNumber: prNumber!, sha: sha! };
+  const cdnDomain = process.env.E2E_SCREENSHOT_CDN_DOMAIN?.trim() || undefined;
+
+  return { bucket: bucket!, repository: repository!, prNumber: prNumber!, sha: sha!, cdnDomain };
 }
 
 async function listScreenshots(): Promise<string[]> {
@@ -51,6 +89,14 @@ async function main(): Promise<void> {
   }
 
   const s3 = new S3Client({});
+  const urlBuilder = env.cdnDomain
+    ? createCdnUrlBuilder(env.cdnDomain)
+    : createPresignedUrlBuilder(s3, env.bucket);
+  if (!env.cdnDomain) {
+    console.warn(
+      "E2E_SCREENSHOT_CDN_DOMAIN is not set; falling back to short-lived presigned URLs.",
+    );
+  }
   const keyPrefix = `e2e/${env.repository}/pr-${env.prNumber}/${env.sha}/`;
 
   const rows: string[] = [];
@@ -67,9 +113,7 @@ async function main(): Promise<void> {
       }),
     );
 
-    const url = await getSignedUrl(s3, new GetObjectCommand({ Bucket: env.bucket, Key: key }), {
-      expiresIn: PRESIGNED_URL_EXPIRY_SECONDS,
-    });
+    const url = await urlBuilder.build(key);
 
     rows.push(`### ${file}\n\n![${file}](${url})`);
     console.log(`Uploaded ${file} -> s3://${env.bucket}/${key}`);
@@ -78,7 +122,7 @@ async function main(): Promise<void> {
   const markdown = [
     COMMENT_MARKER,
     "## 📸 E2E スクリーンショット",
-    `commit \`${env.sha.slice(0, 7)}\` / 署名付きURLの有効期限: 7日間`,
+    `commit \`${env.sha.slice(0, 7)}\` / ${urlBuilder.description}`,
     "",
     ...rows,
     "",
