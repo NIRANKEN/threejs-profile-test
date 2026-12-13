@@ -1,14 +1,14 @@
 ## プロジェクト概要
 
-React Three Fiber (R3F) と React 19, Vite 6, WebGPU を用いた次世代空間UI/UXアプリケーション。
+React Three Fiber (R3F) と React 19, Vite 8, WebGPU を用いた次世代空間UI/UXアプリケーション。
 
 ## 技術スタック
 
-- TypeScript, React 19, Vite 6
+- TypeScript, React 19, Vite 8
 - Three.js, React Three Fiber (v9)
 - @react-three/drei, @react-three/a11y
 - Vitest (単体・統合テスト)
-- ESLint + Prettier (@react-three/eslint-plugin)
+- oxlint + ESLint (@react-three/eslint-plugin), oxfmt
 - WebGPU / Three Shading Language (TSL)
 
 ## コマンド
@@ -17,7 +17,7 @@ React Three Fiber (R3F) と React 19, Vite 6, WebGPU を用いた次世代空間
 - `pnpm build` - 本番ビルド作成
 - `pnpm test` - Vitestスイートの実行
 - `pnpm lint` - ESLintによる静的解析とリンティング
-- `pnpm format` - Prettierによるコードフォーマット
+- `pnpm format` - oxfmtによるコードフォーマット
 
 ## コーディング規約
 
@@ -32,7 +32,7 @@ React Three Fiber (R3F) と React 19, Vite 6, WebGPU を用いた次世代空間
 
 ## セキュリティ
 
-- Vite 6環境において、DNSリバインディング攻撃を防ぐために開発サーバーの `server.allowedHosts` 設定に注意すること。
+- Vite 8環境において、DNSリバインディング攻撃を防ぐために開発サーバーの `server.allowedHosts` 設定に注意すること。
 - 不要になった Three.js リソース（Geometry, Material 等）のクリーンアップ（`.dispose()`）を確実に行うこと。
 - シェーダー記述に動的な文字列を含めず、必ず `Uniforms` を使うこと。
 
