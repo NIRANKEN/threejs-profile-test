@@ -68,8 +68,8 @@ JavaScript
 
 // 悪い例：レンダリングのたびに新しいオブジェクトが生成される  
 \<mesh\>  
- \<boxGeometry args\={} /\>  
- \<meshStandardMaterial color\="red" /\>  
+\<boxGeometry args\={} /\>  
+\<meshStandardMaterial color\="red" /\>  
 \</mesh\>
 
 // 良い例：useMemoでキャッシュ、または外部で定義  
