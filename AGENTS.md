@@ -1,14 +1,14 @@
 # プロジェクト概要
 
-React Three Fiber (R3F)、React 19、Vite 6、WebGPU を用いた次世代空間UI/UXアプリケーション・実験場（Playground）。
+React Three Fiber (R3F)、React 19、Vite 8、WebGPU を用いた次世代空間UI/UXアプリケーション・実験場（Playground）。
 
 ## 技術スタック
 
-- **フレームワーク & ランタイム**: TypeScript, React 19, Vite 6
+- **フレームワーク & ランタイム**: TypeScript, React 19, Vite 8
 - **3D & グラフィックス**: Three.js, React Three Fiber (v9), @react-three/drei, @react-three/a11y
 - **シェーダー & 次世代レンダリング**: WebGPU / Three Shading Language (TSL)
 - **状態管理**: Zustand (`src/store/usePortfolioStore.ts`)
-- **テスト & 品質**: Vitest (単体・結合), Playwright (E2E), ESLint, Prettier, oxlint
+- **テスト & 品質**: Vitest (単体・結合), Playwright (E2E), oxlint, ESLint, oxfmt
 
 ## 開発コマンド
 
