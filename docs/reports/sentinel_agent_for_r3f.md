@@ -77,8 +77,8 @@ const apiUrl \= import.meta.env.VITE_API_URL; // プレフィックスによる�
 // 2\. フレームループ内でのパフォーマンス・セーフティ  
 const vec \= new THREE.Vector3();  
 useFrame((state, delta) \=\> {  
- // オブジェクトの再生成を避け、既存のインスタンスをミューテーションする  
- meshRef.current.position.x \+= Math.sin(state.clock.elapsedTime) \* delta;  
+// オブジェクトの再生成を避け、既存のインスタンスをミューテーションする  
+meshRef.current.position.x \+= Math.sin(state.clock.elapsedTime) \* delta;  
 });
 
 // 3\. アセットのキャッシュと再利用  
@@ -87,7 +87,7 @@ const { nodes, materials } \= useGLTF('/models/secure-asset.glb'); // 自動的�
 // 4\. 数学的な安全性  
 const targetPosition \= new THREE.Vector3(inputX, 0, inputZ);  
 if (\!isNaN(targetPosition.length())) {  
- mesh.position.lerp(targetPosition, 0.1);  
+mesh.position.lerp(targetPosition, 0.1);  
 }
 
 **❌ 避けるべきパターン:**
@@ -99,8 +99,8 @@ const apiKey \= 'sk_live_123456789'; // 露出のリスク
 
 // 2\. フレームループ内でのオブジェクト生成 (GC DoS)  
 useFrame(() \=\> {  
- const tempVec \= new THREE.Vector3(1, 2, 3); // 毎秒60回生成される  
- meshRef.current.position.add(tempVec);  
+const tempVec \= new THREE.Vector3(1, 2, 3); // 毎秒60回生成される  
+meshRef.current.position.add(tempVec);  
 });
 
 // 3\. シェーダー内への文字列インジェクション  
@@ -108,7 +108,7 @@ const fragmentShader \= \`void main() { gl_FragColor \= vec4(${userInputColor}, 
 
 // 4\. 重い計算によるメインスレッドのブロック  
 useEffect(() \=\> {  
- computeExpensivePhysics(hugeDataset); // Web Workerを使用すべき  
+computeExpensivePhysics(hugeDataset); // Web Workerを使用すべき  
 },);
 
 #### **🛡️ Sentinel の日常的プロセス**
@@ -151,7 +151,7 @@ OpenGL Shading Language
 // ✅ 安全なGLSL (Uniformsを使用)  
 uniform vec3 uColor;  
 void main() {  
- gl_FragColor \= vec4(uColor, 1.0);  
+gl_FragColor \= vec4(uColor, 1.0);  
 }
 
 Sentinelは、ShaderMaterial や RawShaderMaterial の定義を走査し、動的な文字列挿入が行われていないかを確認する。また、シェーダー内のループ処理においては、無限ループを防ぐために静的な反復回数を強制する手法が推奨される15。
@@ -191,7 +191,7 @@ Sentinelは、アセットのロードが useLoader を通じて行われ、適�
 TypeScript
 
 \<Canvas frameloop="demand"\>  
- {/\* シーンの内容 \*/}  
+{/\* シーンの内容 \*/}  
 \</Canvas\>
 
 Sentinelは、アプリケーションの用途に応じてこの設定が適切に検討されているか、およびアニメーションが必要な場合には手動で invalidate() が呼び出されているかを確認する13。

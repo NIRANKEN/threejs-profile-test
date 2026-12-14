@@ -124,23 +124,23 @@ TypeScript
 
 // 1\. アクセシブルな3Dボタン：@react-three/a11yを使用  
 \<A11y  
- role="button"  
- description="プロジェクトを削除"  
- actionCall={handleDelete}  
- focusCall={() \=\> setFocus(true)}  
+role="button"  
+description="プロジェクトを削除"  
+actionCall={handleDelete}  
+focusCall={() \=\> setFocus(true)}  
 \>  
- \<mesh ref={meshRef} onPointerOver={() \=\> setHover(true)}\>  
- \<boxGeometry args={\[1, 1, 0.2\]} /\>  
- \<meshStandardMaterial color={hovered? "red" : "gray"} /\>  
- \</mesh\>  
+\<mesh ref={meshRef} onPointerOver={() \=\> setHover(true)}\>  
+\<boxGeometry args={\[1, 1, 0.2\]} /\>  
+\<meshStandardMaterial color={hovered? "red" : "gray"} /\>  
+\</mesh\>  
 \</A11y\>
 
 // 2\. パフォーマンスに配慮したアニメーション：useFrameとMutation  
 useFrame((state, delta) \=\> {  
- // setStateではなく、Refを介して直接変更  
- if (meshRef.current) {  
- meshRef.current.rotation.y \+= delta \* 0.5;  
- }  
+// setStateではなく、Refを介して直接変更  
+if (meshRef.current) {  
+meshRef.current.rotation.y \+= delta \* 0.5;  
+}  
 });
 
 ### **❌ 避けるべきパターン（Bad UX）**
@@ -152,7 +152,7 @@ TypeScript
 
 // ❌ フレームループ内でのsetState（パフォーマンスのボトルネック）  
 useFrame(() \=\> {  
- setRotation(prev \=\> prev \+ 0.01);  
+setRotation(prev \=\> prev \+ 0.01);  
 });
 
 ## **🚩 行動指針と境界線**

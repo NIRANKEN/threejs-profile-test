@@ -114,7 +114,9 @@ export default function App() {
       <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
         <Suspense fallback={<LoadingScreen />}>
           <Canvas
-            shadows
+            // three r186 で PCFSoftShadowMap が廃止され、R3F の既定（shadows=true → soft）は
+            // 警告付きで PCFShadowMap にフォールバックするため、最初から PCFShadowMap を指定する
+            shadows="percentage"
             camera={{ fov: 60, near: 0.01, far: 100, position: initialPos }}
             gl={{ antialias: true }}
           >
