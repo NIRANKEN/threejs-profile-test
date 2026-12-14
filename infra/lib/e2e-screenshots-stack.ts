@@ -1,4 +1,6 @@
 import * as cdk from "aws-cdk-lib";
+import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
+import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
@@ -10,13 +12,14 @@ export interface E2eScreenshotsStackProps extends cdk.StackProps {
 
 /**
  * PR起動時のE2E CIが撮影したスクリーンショットを保存する非公開バケットと、
- * そこへPutObject/GetObjectするためだけのOIDCデプロイ専用ロール。
+ * そこへPutObjectするためだけのOIDCデプロイ専用ロール、および閲覧用のCloudFront配信。
  * GithubOidcStack のデプロイ用ロール（main/production限定）とは異なり、
  * このロールは pull_request イベントごとに引き受けられる必要があるため分離している。
  */
 export class E2eScreenshotsStack extends cdk.Stack {
   public readonly bucket: s3.Bucket;
   public readonly uploadRole: iam.Role;
+  public readonly distribution: cloudfront.Distribution;
 
   constructor(scope: Construct, id: string, props: E2eScreenshotsStackProps) {
     super(scope, id, props);
@@ -27,8 +30,8 @@ export class E2eScreenshotsStack extends cdk.Stack {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
       versioned: false,
-      // CI実行ごとの使い捨て成果物のため、ライフサイクルルールで自動失効させる
-      // （署名付きURLの有効期限7日に対して余裕を持たせた14日）。
+      // CI実行ごとの使い捨て成果物のため、ライフサイクルルールで14日後に自動削除する。
+      // CloudFront経由のURLには期限がないため、画像が見られる期間はこの14日で決まる。
       lifecycleRules: [
         {
           prefix: "e2e/",
@@ -37,6 +40,23 @@ export class E2eScreenshotsStack extends cdk.Stack {
       ],
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
+    });
+
+    // PRコメントに貼る画像URLを配信するCloudFront。
+    // 以前はS3の署名付きURLを使っていたが、OIDCロールの一時認証情報（最長1時間）で
+    // 署名されるため、有効期限を7日にしても約1時間で ExpiredToken になっていた。
+    // バケットは非公開（BLOCK_ALL）のまま、Origin Access Control (OAC) 経由でのみ読ませる。
+    this.distribution = new cloudfront.Distribution(this, "E2eScreenshotsDistribution", {
+      comment: "threejs-profile-test e2e screenshots",
+      // 閲覧者は主に日本からのため、日本のエッジを含む PRICE_CLASS_200 を使う。
+      priceClass: cloudfront.PriceClass.PRICE_CLASS_200,
+      defaultBehavior: {
+        origin: origins.S3BucketOrigin.withOriginAccessControl(this.bucket),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
+        // キーにコミットSHAを含み同じURLの中身は変わらないため、標準のキャッシュで問題ない。
+        cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+      },
     });
 
     // GitHub OIDCプロバイダはAWSアカウントにつき同一URLで1つしか作成できない
@@ -61,8 +81,8 @@ export class E2eScreenshotsStack extends cdk.Stack {
       }),
     });
 
-    // アップロード（PutObject）と署名付きURL生成（GetObjectの署名にはGetObject権限が必要）
-    // のみに限定し、ListBucket・Delete系は付与しない。
+    // アップロード（PutObject）に加え、CDNドメイン未設定時のフォールバック（署名付きURL）
+    // 用にGetObjectのみ許可する。ListBucket・Delete系は付与しない。
     this.uploadRole.addToPolicy(
       new iam.PolicyStatement({
         sid: "UploadAndSignE2eScreenshots",
@@ -79,6 +99,10 @@ export class E2eScreenshotsStack extends cdk.Stack {
     new cdk.CfnOutput(this, "RoleArn", {
       value: this.uploadRole.roleArn,
       description: "GitHub Actionsのsecrets(AWS_E2E_SCREENSHOT_ROLE_ARN)に設定するARN",
+    });
+    new cdk.CfnOutput(this, "DistributionDomainName", {
+      value: this.distribution.distributionDomainName,
+      description: "GitHub Actionsのvars(E2E_SCREENSHOT_CDN_DOMAIN)に設定するCloudFrontドメイン",
     });
   }
 }

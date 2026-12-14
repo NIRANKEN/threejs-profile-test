@@ -91,7 +91,7 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
-  # screenshots.spec.ts の撮影結果をS3にアップロードし、署名付きURLをPRコメントに
+  # screenshots.spec.ts の撮影結果をS3にアップロードし、CloudFront経由のURLをPRコメントに
   # 投稿する。matrix分割後は成果物をジョブ間で受け渡す必要があるため別ジョブに分離。
   e2e-screenshots-upload:
     needs: e2e-test
@@ -142,6 +142,7 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           E2E_SCREENSHOT_BUCKET: ${{ vars.E2E_SCREENSHOT_BUCKET_NAME }}
+          E2E_SCREENSHOT_CDN_DOMAIN: ${{ vars.E2E_SCREENSHOT_CDN_DOMAIN }}
 
       - name: Post screenshot links to PR
         if: steps.download.outcome == 'success' && hashFiles('e2e-screenshots/pr-comment.md') != ''
