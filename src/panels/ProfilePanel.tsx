@@ -16,7 +16,7 @@ export default function ProfilePanel() {
       </p>
       <div className="panel-links">
         <a
-          href="https://github.com"
+          href="https://github.com/NIRANKEN"
           target="_blank"
           rel="noreferrer"
           className="panel-link-icon"

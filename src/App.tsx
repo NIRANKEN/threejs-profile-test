@@ -1,8 +1,7 @@
-import { Suspense, Component } from "react";
+import { Suspense, Component, lazy } from "react";
 import type { ErrorInfo, ReactNode } from "react";
 import { Canvas } from "@react-three/fiber";
 import SceneRoot from "./scene/SceneRoot";
-import VtuberSceneRoot from "./scene/vtuber/VtuberSceneRoot";
 import PanelOverlay from "./panels/PanelOverlay";
 import HelpButton from "./panels/HelpButton";
 import ResetButton from "./panels/ResetButton";
@@ -13,6 +12,10 @@ import SceneTransitionOverlay from "./panels/SceneTransitionOverlay";
 import { DevHud } from "./scene/DevTools";
 import { SCENE_INITIAL_ORIENTATION } from "./types/sections";
 import { usePortfolioStore } from "./store/usePortfolioStore";
+
+// VIRTUAL シーンはモジュール読み込み時に約18MBの素材を preload するため、
+// 実際に表示するときだけ読み込む
+const VtuberSceneRoot = lazy(() => import("./scene/vtuber/VtuberSceneRoot"));
 
 // ─── Error Boundary ───────────────────────────────────────────────────────────
 interface EBState {
@@ -120,7 +123,9 @@ export default function App() {
             camera={{ fov: 60, near: 0.01, far: 100, position: initialPos }}
             gl={{ antialias: true }}
           >
-            {currentScene === "real" ? <SceneRoot /> : <VtuberSceneRoot />}
+            <Suspense fallback={null}>
+              {currentScene === "real" ? <SceneRoot /> : <VtuberSceneRoot />}
+            </Suspense>
           </Canvas>
         </Suspense>
 
