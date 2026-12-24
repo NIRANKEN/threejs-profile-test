@@ -16,6 +16,14 @@ describe("コンテンツパネルのスモークテスト", () => {
     expect(screen.getAllByRole("link").length).toBeGreaterThan(0);
   });
 
+  it("ProfilePanel の GitHub リンクが本人のページを指すこと", () => {
+    render(<ProfilePanel />);
+    expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/NIRANKEN",
+    );
+  });
+
   it("SkillsPanel が見出しとスキルタグをレンダリングすること", () => {
     render(<SkillsPanel />);
     expect(screen.getByRole("heading", { name: "Skills" })).toBeInTheDocument();
