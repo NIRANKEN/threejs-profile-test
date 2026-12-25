@@ -59,11 +59,13 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- 診断パネル: モジュールエラーをキャッチして画面に表示 -->
+    <!-- 診断パネル: 画面を何も描画できなかったときだけ、エラーを表示 -->
     <div id="diag"></div>
     <script>
       var diag = document.getElementById("diag");
       function showDiag(msg) {
+        // 3D の失敗は文字版が受け持つので、画面が出ているときは重ねない
+        if (document.getElementById("root").childElementCount > 0) return;
         diag.style.display = "block";
         diag.textContent += msg + "\n---\n";
       }
