@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import type { ViewMode } from "../../hooks/useViewMode";
+import type { ViewMode } from "../../types/view";
 import Root from "../Root";
 
 interface AppProps {
@@ -45,6 +45,7 @@ describe("Root", () => {
     render(<Root />);
     fireEvent.click(await screen.findByText("3D の画面"));
     expect(window.location.search).toBe("?view=text");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     fireEvent.click(screen.getByRole("link", { name: "3Dの部屋へ" }));
     expect(window.location.search).toBe("");
     expect(await screen.findByText("3D の画面")).toBeInTheDocument();
@@ -54,6 +55,16 @@ describe("Root", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(screen.getByRole("heading", { name: "作品と仕事" })).toBeInTheDocument();
+  });
+
+  it("ページ内リンクの移動では、フォーカスを見出しへ移さないこと", () => {
+    window.history.replaceState(null, "", "/?view=text");
+    render(<Root />);
+    window.history.pushState(null, "", "/?view=text#works");
+    act(() => {
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(screen.getByRole("heading", { level: 1 })).not.toHaveFocus();
   });
 
   it("WebGL を使えない環境では、お知らせ付きの文字版を表示すること", () => {
@@ -70,6 +81,7 @@ describe("Root", () => {
     });
     render(<Root />);
     expect(await screen.findByRole("status")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "もう一度試す" })).toBeInTheDocument();
     expect(screen.queryByText(/Error creating WebGL context/)).not.toBeInTheDocument();
   });
 });

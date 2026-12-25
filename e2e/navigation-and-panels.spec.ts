@@ -134,4 +134,17 @@ test.describe("文字版ページ", () => {
     await expect(page.getByRole("heading", { name: "作品と仕事" })).toBeVisible();
     await expect(page.getByRole("link", { name: "3Dの部屋へ" })).toHaveCount(0);
   });
+
+  test("部屋のモデルを読み込めないときは文字版が出て、やり直すと 3D に戻れること", async ({
+    page,
+  }) => {
+    await page.route("**/models/room.glb", (route) => route.abort());
+    await page.goto("/");
+    await expect(page.getByRole("status")).toContainText("うまく表示できなかった");
+    await expect(page.locator("#diag")).toBeHidden();
+
+    await page.unroute("**/models/room.glb");
+    await page.getByRole("button", { name: "もう一度試す" }).click();
+    await waitForScene(page);
+  });
 });

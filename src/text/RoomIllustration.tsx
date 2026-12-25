@@ -1,5 +1,7 @@
+import type { ReactElement } from "react";
+
 /** 3D の部屋を簡略化したイラスト */
-export default function RoomIllustration() {
+export default function RoomIllustration(): ReactElement {
   return (
     <svg
       viewBox="0 0 640 520"

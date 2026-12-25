@@ -1,4 +1,6 @@
-export default function LoadingScreen() {
+import type { ReactElement } from "react";
+
+export default function LoadingScreen(): ReactElement {
   return (
     <div
       style={{

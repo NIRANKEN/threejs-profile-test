@@ -1,7 +1,8 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import type { ReactElement } from "react";
 import { CONTACT_MESSAGE, LINKS, PROFILE, SKILLS, WORKS } from "../content/profile";
-import type { ViewMode } from "../hooks/useViewMode";
 import { getInitialScene } from "../store/usePortfolioStore";
+import type { FallbackReason, ViewMode } from "../types/view";
 import ViewLink from "../view/ViewLink";
 import RoomIllustration from "./RoomIllustration";
 import "./TextPage.css";
@@ -16,16 +17,23 @@ const NAV_ITEMS = [
   { href: "#contact", label: "連絡先" },
 ];
 
+const FALLBACK_MESSAGE: Record<FallbackReason, string> = {
+  unsupported: "お使いの環境では3Dを表示できないため、文字版を表示しています。",
+  failed: "3Dをうまく表示できなかったため、文字版を表示しています。",
+};
+
 const ORDERED_WORKS = [...WORKS].sort((a, b) => Number(b.featured) - Number(a.featured));
 
 interface Props {
-  /** 3D を表示できず、代わりに文字版を出しているとき true */
-  is3dUnavailable?: boolean;
+  /** 3D の代わりに文字版を出しているときの理由 */
+  fallbackReason?: FallbackReason;
   /** 渡されたときだけ 3D への入口を出す */
   onNavigate?: (next: ViewMode) => void;
+  /** 3D から切り替えて表示したとき true。フォーカスを見出しへ移す */
+  focusOnMount?: boolean;
 }
 
-function TagList({ items }: { items: string[] }) {
+function TagList({ items }: { items: string[] }): ReactElement {
   return (
     <ul className="text-page__tags">
       {items.map((item) => (
@@ -35,8 +43,32 @@ function TagList({ items }: { items: string[] }) {
   );
 }
 
+function FallbackNotice({ reason }: { reason: FallbackReason }): ReactElement {
+  return (
+    <div className="text-page__notice">
+      <p role="status">
+        {FALLBACK_MESSAGE[reason]}
+        {getInitialScene() === "real"
+          ? "内容は同じです。"
+          : "VIRTUALの部屋には文字版がないため、REALの内容です。"}
+      </p>
+      {reason === "failed" && (
+        <button type="button" onClick={() => window.location.reload()}>
+          もう一度試す
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** 3D を使わずに同じ内容を読める文字版ページ */
-export default function TextPage({ is3dUnavailable = false, onNavigate }: Props) {
+export default function TextPage({
+  fallbackReason,
+  onNavigate,
+  focusOnMount = false,
+}: Props): ReactElement {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
   useLayoutEffect(() => {
     // 3D 表示は画面固定でスクロールを止めているため、文字版の間だけ解除する
     document.documentElement.dataset.view = "text";
@@ -48,15 +80,14 @@ export default function TextPage({ is3dUnavailable = false, onNavigate }: Props)
     };
   }, []);
 
+  useEffect(() => {
+    if (focusOnMount) headingRef.current?.focus();
+  }, [focusOnMount]);
+
   return (
     <div className="text-page">
       <link rel="stylesheet" href={FONT_URL} />
-      {is3dUnavailable && (
-        <p className="text-page__notice" role="status">
-          お使いの環境では3Dを表示できないため、文字版を表示しています。
-          {getInitialScene() === "real" && "内容は同じです。"}
-        </p>
-      )}
+      {fallbackReason && <FallbackNotice reason={fallbackReason} />}
       <header className="text-page__inner text-page__header">
         <span className="text-page__brand">{PROFILE.name}</span>
         <nav className="text-page__nav" aria-label="ページ内">
@@ -70,7 +101,9 @@ export default function TextPage({ is3dUnavailable = false, onNavigate }: Props)
       <main>
         <section className="text-page__inner text-page__hero">
           <div className="text-page__hero-text">
-            <h1>{PROFILE.name}</h1>
+            <h1 ref={headingRef} tabIndex={-1}>
+              {PROFILE.name}
+            </h1>
             <p className="text-page__role">{PROFILE.role}</p>
             <p className="text-page__lead">{PROFILE.intro}</p>
             <div className="text-page__actions">

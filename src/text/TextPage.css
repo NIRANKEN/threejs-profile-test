@@ -68,11 +68,36 @@ html[data-view="text"] #root {
 }
 
 .text-page__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   padding: 0.875rem 1.5rem;
   background: #ffd98a;
   color: #2b1d00;
   font-weight: 500;
   line-height: 1.6;
+}
+
+.text-page__notice button {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid #2b1d00;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-page__notice button:hover {
+  background: rgba(43, 29, 0, 0.12);
+}
+
+.text-page__notice button:focus-visible {
+  outline: 3px solid #2b1d00;
+  outline-offset: 2px;
 }
 
 .text-page__header {

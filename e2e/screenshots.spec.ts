@@ -71,6 +71,15 @@ test("WebGL を使えない環境の表示をスクリーンショットする",
   await page.screenshot({ path: `${SCREENSHOT_DIR}/text-fallback-phone.png` });
 });
 
+test("3D の読み込みに失敗したときの表示をスクリーンショットする", async ({ page }) => {
+  await page.route("**/models/room.glb", (route) => route.abort());
+  await page.setViewportSize(PHONE);
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${SCREENSHOT_DIR}/text-failed-phone.png` });
+});
+
 test("文字版への入口をスクリーンショットする", async ({ page }) => {
   await page.goto("/");
   await waitForScene(page);

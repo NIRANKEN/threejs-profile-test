@@ -1,4 +1,5 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
+import type { ReactElement } from "react";
 import { Canvas } from "@react-three/fiber";
 import SceneRoot from "./scene/SceneRoot";
 import PanelOverlay from "./panels/PanelOverlay";
@@ -12,7 +13,7 @@ import TextViewLink from "./panels/TextViewLink";
 import { DevHud } from "./scene/DevTools";
 import { SCENE_INITIAL_ORIENTATION } from "./types/sections";
 import { usePortfolioStore } from "./store/usePortfolioStore";
-import type { ViewMode } from "./hooks/useViewMode";
+import type { ViewMode } from "./types/view";
 import LoadingScreen from "./view/LoadingScreen";
 
 // VIRTUAL シーンはモジュール読み込み時に約18MBの素材を preload するため、
@@ -22,14 +23,31 @@ const VtuberSceneRoot = lazy(() => import("./scene/vtuber/VtuberSceneRoot"));
 // ─── App ──────────────────────────────────────────────────────────────────────
 interface Props {
   onNavigate: (next: ViewMode) => void;
+  /** 文字版から切り替えて表示したとき true。フォーカスを 3D 側へ移す */
+  focusOnMount?: boolean;
 }
 
-export default function App({ onNavigate }: Props) {
+export default function App({ onNavigate, focusOnMount = false }: Props): ReactElement {
   const currentScene = usePortfolioStore((s) => s.currentScene);
+  const setActiveSection = usePortfolioStore((s) => s.setActiveSection);
   const initialPos = SCENE_INITIAL_ORIENTATION[currentScene].position;
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // 文字版へ移るときにパネルを閉じる。開いたままだと、戻ったときにカメラだけが初期位置になる
+  useEffect(() => () => setActiveSection(null), [setActiveSection]);
+
+  useEffect(() => {
+    if (focusOnMount) containerRef.current?.focus();
+  }, [focusOnMount]);
 
   return (
-    <div style={{ width: "100vw", height: "100vh", position: "relative" }}>
+    <div
+      ref={containerRef}
+      role="region"
+      aria-label="3Dの部屋"
+      tabIndex={-1}
+      style={{ width: "100vw", height: "100vh", position: "relative", outline: "none" }}
+    >
       <Suspense fallback={<LoadingScreen />}>
         <Canvas
           // three r186 で PCFSoftShadowMap が廃止され、R3F の既定（shadows=true → soft）は
