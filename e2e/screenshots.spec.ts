@@ -74,6 +74,9 @@ test("WebGL を使えない環境の表示をスクリーンショットする",
 test("文字版への入口をスクリーンショットする", async ({ page }) => {
   await page.goto("/");
   await waitForScene(page);
+  // 部屋のモデルを読み終えて描画されるまで待つ
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2_000);
   // 開発時だけ出るカメラ座標の表示が入口に重なるため隠す
   await page.addStyleTag({ content: ".dev-hud { visibility: hidden; }" });
   await page.screenshot({ path: `${SCREENSHOT_DIR}/real-text-link-pc.png` });
