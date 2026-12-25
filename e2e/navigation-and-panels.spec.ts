@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { waitForScene } from "./helpers";
+import { disableWebGL, waitForScene } from "./helpers";
 
 // ─── ナビゲーションメニュー・パネル・シーン切り替えUIのラフなE2E ────────────
 // first-person.spec.ts が一人称視点操作を担当するのに対し、
@@ -98,5 +98,40 @@ test.describe("VIRTUAL シーン: URL直接アクセス", () => {
     await page.getByRole("button", { name: /Switch to REAL/ }).click();
 
     await expect(page.getByRole("tab", { name: /REAL/ })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+test.describe("文字版ページ", () => {
+  test("3D から文字版へ移り、ブラウザの戻るで 3D に戻れること", async ({ page }) => {
+    await page.goto("/");
+    await waitForScene(page);
+    await page.getByRole("link", { name: "文字で読む" }).click();
+
+    await expect(page).toHaveURL(/\?view=text$/);
+    await expect(page.getByRole("heading", { name: "作品と仕事" })).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
+
+    await page.goBack();
+    await waitForScene(page);
+    await expect(page.getByRole("link", { name: "文字で読む" })).toBeVisible();
+  });
+
+  test("一番下までスクロールできること", async ({ page }) => {
+    await page.goto("/?view=text");
+    const footerLink = page.getByRole("link", { name: "3Dの部屋で見る" });
+    await expect(footerLink).not.toBeInViewport();
+
+    await page.mouse.move(400, 400);
+    await page.mouse.wheel(0, 20_000);
+    await expect(footerLink).toBeInViewport();
+  });
+
+  test("WebGL を使えない環境では、エラーではなく文字版が出ること", async ({ page }) => {
+    await disableWebGL(page);
+    await page.goto("/");
+
+    await expect(page.getByRole("status")).toContainText("3Dを表示できない");
+    await expect(page.getByRole("heading", { name: "作品と仕事" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "3Dの部屋へ" })).toHaveCount(0);
   });
 });
