@@ -57,6 +57,15 @@ export async function waitForScene(page: Page): Promise<void> {
   );
 }
 
+// ─── WebGL が使えない環境の再現 ────────────────────────────────────────────────
+
+/** 以降に開くページで canvas のコンテキスト取得を失敗させる。goto より前に呼ぶこと */
+export async function disableWebGL(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+}
+
 // ─── Zustand ストア操作（Dev モード専用）────────────────────────────────────
 
 type StoreState = {

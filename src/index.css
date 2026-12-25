@@ -1099,3 +1099,38 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* ===== Text View Link (文字版への入口) ===== */
+.text-view-link {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: #c3c7ff;
+  color: #14142b;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.text-view-link:hover {
+  background: #e4e6ff;
+}
+
+.text-view-link:focus-visible {
+  outline: 3px solid #8fd0ff;
+  outline-offset: 3px;
+}
+
+/* 狭い画面では中央の REAL / VIRTUAL 切り替えと並ばないため、一段下げる */
+@media (max-width: 600px) {
+  .text-view-link {
+    top: 5rem;
+  }
+}

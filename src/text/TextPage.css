@@ -1,0 +1,352 @@
+/* 3D 表示用の画面固定（index.html / index.css）を、文字版の間だけ解除する */
+html[data-view="text"] body {
+  overflow: auto;
+}
+
+html[data-view="text"] #root {
+  width: 100%;
+  height: auto;
+}
+
+.text-page {
+  background: #0f0f14;
+  color: #e6e6f0;
+  font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 1rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.text-page h1,
+.text-page h2,
+.text-page h3,
+.text-page p,
+.text-page ul {
+  margin: 0;
+}
+
+.text-page h1,
+.text-page h2,
+.text-page h3 {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.text-page h1 {
+  font-size: 3.25rem;
+  line-height: 1.1;
+}
+
+.text-page h2 {
+  margin-bottom: 1.75rem;
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.text-page a {
+  color: #b3b8ff;
+}
+
+.text-page a:hover {
+  color: #ffffff;
+}
+
+.text-page a:focus-visible {
+  outline: 3px solid #8fd0ff;
+  outline-offset: 3px;
+}
+
+.text-page__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.text-page section > .text-page__inner {
+  padding-top: 4.5rem;
+  padding-bottom: 4.5rem;
+}
+
+.text-page__notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.5rem;
+  background: #ffd98a;
+  color: #2b1d00;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.text-page__notice button {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid #2b1d00;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.text-page__notice button:hover {
+  background: rgba(43, 29, 0, 0.12);
+}
+
+.text-page__notice button:focus-visible {
+  outline: 3px solid #2b1d00;
+  outline-offset: 2px;
+}
+
+.text-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.75rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.text-page__brand {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.text-page__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.375rem;
+}
+
+.text-page__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dcdcea;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.text-page__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2.5rem 3.5rem;
+  padding-top: 2rem;
+  padding-bottom: 4.5rem;
+}
+
+.text-page__hero-text,
+.text-page__art {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.text-page__hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.text-page__art {
+  aspect-ratio: 16 / 13;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.text-page__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.text-page__role {
+  color: #b3b8ff;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.text-page__lead {
+  font-size: 1.125rem;
+}
+
+.text-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.text-page__hero .text-page__actions {
+  padding-top: 0.5rem;
+}
+
+.text-page a.text-page__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.375rem;
+  border: 1px solid #6d6d8c;
+  border-radius: 10px;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.text-page a.text-page__btn:hover {
+  border-color: #ffffff;
+}
+
+.text-page a.text-page__btn--primary {
+  border-color: #c3c7ff;
+  background: #c3c7ff;
+  color: #14142b;
+}
+
+.text-page a.text-page__btn--light {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #1b1f6b;
+}
+
+.text-page a.text-page__btn--primary:hover,
+.text-page a.text-page__btn--light:hover {
+  background: #e4e6ff;
+}
+
+.text-page__band {
+  background: #14141d;
+}
+
+.text-page__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.text-page__card {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+  border-radius: 14px;
+  background: #1b1b28;
+}
+
+.text-page__card h3 {
+  font-size: 1.3125rem;
+  line-height: 1.45;
+}
+
+.text-page__card p {
+  color: #c6c6d6;
+}
+
+.text-page__card a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 700;
+}
+
+.text-page__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.text-page__tags li {
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  background: #2a2a3c;
+  color: #dcdcea;
+  font-size: 0.875rem;
+}
+
+.text-page__skill {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid #34344a;
+}
+
+.text-page__skill h3 {
+  flex: 0 0 150px;
+  font-size: 1.125rem;
+}
+
+.text-page__skill .text-page__tags {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.text-page__profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2rem 3.5rem;
+}
+
+.text-page__profile img {
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+.text-page__profile > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.text-page__profile h2 {
+  margin-bottom: 1rem;
+}
+
+.text-page__profile p + p {
+  margin-top: 0.75rem;
+}
+
+.text-page__contact {
+  background: #3f46c4;
+  color: #ffffff;
+}
+
+.text-page__contact .text-page__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.75rem 3.5rem;
+}
+
+.text-page__contact h2 {
+  margin-bottom: 0.625rem;
+}
+
+.text-page__contact p {
+  font-size: 1.125rem;
+}
+
+.text-page__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 1.75rem;
+  padding-bottom: 1.75rem;
+  color: #b4b4c6;
+  font-size: 0.875rem;
+}

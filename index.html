@@ -1,10 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio</title>
+    <title>NIRANKEN | Frontend / Backend / 3D Developer</title>
+    <meta
+      name="description"
+      content="NIRANKEN のポートフォリオ。React、Three.js、Flutter、Node.js、Go を中心に、Web・モバイルアプリの開発と3D表現に取り組んでいます。"
+    />
+    <link rel="canonical" href="https://portfolio.mayatecholab.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NIRANKEN" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://portfolio.mayatecholab.com/" />
+    <meta property="og:title" content="NIRANKEN | Frontend / Backend / 3D Developer" />
+    <meta
+      property="og:description"
+      content="NIRANKEN のポートフォリオ。React、Three.js、Flutter、Node.js、Go を中心に、Web・モバイルアプリの開発と3D表現に取り組んでいます。"
+    />
+    <meta
+      property="og:image"
+      content="https://portfolio.mayatecholab.com/images/niranken_prof.jpg"
+    />
+    <meta property="og:image:width" content="288" />
+    <meta property="og:image:height" content="288" />
+    <meta property="og:image:alt" content="山の渓谷で岩の上に立つ NIRANKEN" />
+    <meta name="twitter:card" content="summary" />
     <!-- Inline fallback: Reactが起動する前も黒背景を維持 -->
     <style>
       html,
@@ -37,11 +59,13 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- 診断パネル: モジュールエラーをキャッチして画面に表示 -->
+    <!-- 診断パネル: 画面を何も描画できなかったときだけ、エラーを表示 -->
     <div id="diag"></div>
     <script>
       var diag = document.getElementById("diag");
       function showDiag(msg) {
+        // 3D の失敗は文字版が受け持つので、画面が出ているときは重ねない
+        if (document.getElementById("root").childElementCount > 0) return;
         diag.style.display = "block";
         diag.textContent += msg + "\n---\n";
       }

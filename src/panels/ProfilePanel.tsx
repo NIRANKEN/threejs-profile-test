@@ -1,22 +1,24 @@
+import { LINKS, PROFILE } from "../content/profile";
+
 export default function ProfilePanel() {
   return (
     <div className="panel-content">
       <h2 className="panel-title">Profile</h2>
       <img src="/images/niranken_prof.jpg" alt="NIRANKEN" className="panel-avatar" />
-      <p className="panel-name">NIRANKEN</p>
-      <p className="panel-role">Frontend / Backend / 3D Developer</p>
+      <p className="panel-name">{PROFILE.name}</p>
+      <p className="panel-role">{PROFILE.role}</p>
       <p className="panel-bio">
-        React, Three.js, Flutter, NodeJS, Go を中心としたアプリ開発をよくしています。
+        {PROFILE.intro}
         <br />
-        興味のあることは隙間時間で習得を試みてます！
+        {PROFILE.learning}
         <br />
-        (Flutterアプリのリリース / スクラムマスター資格取得 / ... )
+        {PROFILE.achievements}
         <br />
-        最近はClaude CodeやAntigravityなどのAIツールを活用して開発を進めています。
+        {PROFILE.tooling}
       </p>
       <div className="panel-links">
         <a
-          href="https://github.com"
+          href={LINKS.github}
           target="_blank"
           rel="noreferrer"
           className="panel-link-icon"
@@ -26,7 +28,7 @@ export default function ProfilePanel() {
           <img src="/images/github.png" alt="" />
         </a>
         <a
-          href="https://misskey.io/@niranken"
+          href={LINKS.misskey}
           target="_blank"
           rel="noreferrer"
           className="panel-link-icon"
